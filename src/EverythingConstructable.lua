@@ -238,6 +238,8 @@ function EverythingConstructable:consoleGroundTypes()
 end
 
 function EverythingConstructable:update(dt)
+    -- Safety net: never let the brush's temporary money credit outlive the call that set it
+    ConstructionBrushExtension.endCredit()
     ECSiteVehicles.update(dt)
     g_currentMission.ecProjectManager:update(dt)
 end
