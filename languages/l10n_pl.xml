@@ -63,5 +63,21 @@
         <text name="setting_ec_resourceWeight_ROOFPLATES_tooltip" text="Jaka część budżetu na materiały jest pokrywana przez Płyty dachowe. Wyższe wartości oznaczają, że większa część całkowitego kosztu jest pokrywana przez Płyty dachowe. Ustaw na 0, aby wykluczyć. Jeśli wszystkie wartości wynoszą 0, budżet jest dzielony równo."/>
         <text name="setting_ec_easterEggSounds" text="Dźwięki easter egg na budowie"/>
         <text name="setting_ec_easterEggSounds_tooltip" text="Od czasu do czasu odtwarza kwestie głosowe, gdy podchodzisz do placu budowy. Nie wpływa na dźwięki tła budowy. To ustawienie osobiste i dotyczy tylko Ciebie."/>
+        <text name="ec_demolitionSite" text="Plac rozbiórki"/>
+        <text name="ec_action_viewDemolition" text="Zobacz rozbiórkę"/>
+        <text name="ec_demolitionStarted" text="Rozpoczęto rozbiórkę: %s"/>
+        <text name="ec_demolitionCompleted" text="Rozbiórka zakończona: %s. Odzyskane materiały są na placu."/>
+        <text name="ec_demolitionConfirmTitle" text="Rozebrać %s?"/>
+        <text name="ec_demolitionConfirm" text="Budynek nie zostanie sprzedany. Rozbiórka kosztuje z góry %s i trwa %s. Po zakończeniu odzyskane materiały o wartości około %s zostaną pozostawione na placu jako palety."/>
+        <text name="ec_demolitionNotEnoughMoney" text="Potrzebujesz %s, aby rozebrać ten budynek."/>
+        <text name="ec_demolition_oneMonth" text="1 miesiąc"/>
+        <text name="ec_demolitionCost" text="Koszt rozbiórki"/>
+        <text name="ec_demolitionNoFurtherCosts" text="Brak dalszych kosztów. Materiały zostaną dostarczone po ostatnim miesiącu."/>
+        <text name="ec_salvageValue" text="Wartość odzysku"/>
+        <text name="ec_salvageMaterials" text="Odzyskane materiały"/>
+        <text name="ec_salvageHint" text="Zostaną pozostawione na placu jako palety po zakończeniu rozbiórki."/>
+        <text name="ec_noSalvage" text="Brak materiałów do odzyskania."/>
+        <text name="setting_ec_demolitionEnabled" text="Projekty rozbiórki"/>
+        <text name="setting_ec_demolitionEnabled_tooltip" text="Po włączeniu sprzedaż budynku nie przynosi pieniędzy. Zamiast tego powstaje plac rozbiórki, który kosztuje z góry, trwa 1-2 miesiące i pozostawia odzyskane materiały na paletach. Cofnięcie niedawnego postawienia nadal zwraca pełną cenę."/>
     </texts>
 </l10n>

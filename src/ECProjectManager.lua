@@ -71,13 +71,28 @@ function ECProjectManager:createProject(farmId, storeItemXml, position, rotation
     return project
 end
 
+function ECProjectManager:createDemolitionProject(farmId, storeItemXml, position, rotation, buildingValue, demolitionCost, footprint, salvage)
+    local id = self.nextProjectId
+    self.nextProjectId = self.nextProjectId + 1
+
+    local project = ECProject.newDemolition(id, farmId, storeItemXml, position, rotation, buildingValue, demolitionCost, footprint, salvage)
+
+    self.projects[id] = project
+
+    if g_currentMission:getIsClient() then
+        self:setupClientProject(project)
+    end
+
+    return project
+end
+
 function ECProjectManager:setupClientProject(project)
     if project.activatable == nil and not project.completed then
         project.activatable = ECConstructionActivatable.new(project)
         g_currentMission.activatableObjectsSystem:addActivatable(project.activatable)
     end
 
-    if self.isServer and project.palletCollector == nil and not project.completed then
+    if self.isServer and project.palletCollector == nil and not project.completed and not project.isDemolition then
         local collector = ECPalletCollector.new(project)
         if collector:createTrigger() then
             project.palletCollector = collector
@@ -133,7 +148,7 @@ function ECProjectManager:advancePhase(project)
         return
     end
 
-    if farm.money < phaseCost then
+    if phaseCost > 0 and farm.money < phaseCost then
         return
     end
 
@@ -149,7 +164,7 @@ function ECProjectManager:advancePhase(project)
         self:completeProject(project)
     else
         project.currentPhaseIndex = project.currentPhaseIndex + 1
-        if project.currentPhaseIndex >= 2 and project.innerFencePanelNodes == nil then
+        if project:hasInnerFence() and project.innerFencePanelNodes == nil then
             ECFenceBuilder.buildInnerFence(project)
         end
         ECSiteDecorator.decorate(project)
@@ -166,6 +181,15 @@ function ECProjectManager:completeProject(project)
     ECSiteDecorator.removeDecorations(project)
     ECFenceBuilder.removeFence(project)
 
+    if project.isDemolition then
+        ECDemolition.spawnSalvage(project)
+        g_server:broadcastEvent(ECCompleteProjectEvent.new(project.id))
+        if g_currentMission:getIsClient() then
+            g_currentMission:addGameNotification("", g_i18n:getText("ec_demolitionCompleted"):format(project:getStoreItemName()), "")
+        end
+        return
+    end
+
     ECBuildingPlacer.placeBuilding(project, function(success)
         if success then
             g_server:broadcastEvent(ECCompleteProjectEvent.new(project.id))
@@ -177,7 +201,7 @@ end
 
 function ECProjectManager:cancelProject(projectId)
     local project = self.projects[projectId]
-    if project == nil or project.completed then
+    if project == nil or project.completed or project.isDemolition then
         return
     end
 
@@ -205,7 +229,7 @@ end
 
 function ECProjectManager:setProjectMode(projectId, mode)
     local project = self.projects[projectId]
-    if project == nil or project.completed then
+    if project == nil or project.completed or project.isDemolition then
         return
     end
     project.mode = mode
@@ -243,7 +267,7 @@ function ECProjectManager:onProjectCreatedOnClient(project)
     end
 
     ECFenceBuilder.buildFence(project)
-    if project.currentPhaseIndex >= 2 then
+    if project:hasInnerFence() then
         ECFenceBuilder.buildInnerFence(project)
     end
     ECFenceBuilder.buildPastureFence(project)
@@ -267,7 +291,7 @@ function ECProjectManager:onPhaseAdvancedOnClient(projectId, newPhaseIndex, tota
     project.totalPaid = totalPaid
     project:trimMaterials()
 
-    if newPhaseIndex >= 2 and project.innerFencePanelNodes == nil then
+    if project:hasInnerFence() and project.innerFencePanelNodes == nil then
         ECFenceBuilder.buildInnerFence(project)
     end
     table.insert(self.pendingDecorations, project)
@@ -367,7 +391,7 @@ function ECProjectManager:readInitialClientState(streamId, connection)
         if project ~= nil then
             self.projects[project.id] = project
             ECFenceBuilder.buildFence(project)
-            if project.currentPhaseIndex >= 2 then
+            if project:hasInnerFence() then
                 ECFenceBuilder.buildInnerFence(project)
             end
             ECFenceBuilder.buildPastureFence(project)

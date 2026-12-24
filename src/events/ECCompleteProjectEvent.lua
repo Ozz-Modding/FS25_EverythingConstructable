@@ -33,7 +33,8 @@ function ECCompleteProjectEvent:run(connection)
         local project = manager:getProjectById(self.projectId)
         if project ~= nil then
             local name = project:getStoreItemName()
-            g_currentMission:addGameNotification("", g_i18n:getText("ec_completed"):format(name))
+            local textKey = project.isDemolition and "ec_demolitionCompleted" or "ec_completed"
+            g_currentMission:addGameNotification("", g_i18n:getText(textKey):format(name), "")
         end
     end
 end

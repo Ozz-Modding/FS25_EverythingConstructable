@@ -55,7 +55,7 @@ function EverythingConstructable:onStartMission()
             if isServer then
                 ECFenceBuilder.buildFence(project)
                 ECFenceBuilder.buildPastureFence(project)
-                if project.currentPhaseIndex >= 2 then
+                if project:hasInnerFence() then
                     ECFenceBuilder.buildInnerFence(project)
                 end
                 g_currentMission.ecProjectManager:setupClientProject(project)
@@ -102,6 +102,11 @@ function EverythingConstructable:loadFromXMLFile()
         ECSettings.current.constructionEnabled = constructionEnabled
     end
 
+    local demolitionEnabled = getXMLBool(xmlFile, "EverythingConstructable.settings#demolitionEnabled")
+    if demolitionEnabled ~= nil then
+        ECSettings.current.demolitionEnabled = demolitionEnabled
+    end
+
     for _, key in ipairs({ "labourFraction", "materialSupplyBonus" }) do
         local v = getXMLFloat(xmlFile, "EverythingConstructable.settings#" .. key)
         if v ~= nil then
@@ -133,6 +138,7 @@ function EverythingConstructable:saveToXmlFile()
     end
 
     setXMLBool(xmlFile, "EverythingConstructable.settings#constructionEnabled", ECSettings.current.constructionEnabled)
+    setXMLBool(xmlFile, "EverythingConstructable.settings#demolitionEnabled", ECSettings.current.demolitionEnabled)
     setXMLFloat(xmlFile, "EverythingConstructable.settings#labourFraction", ECSettings.current.labourFraction)
     setXMLFloat(xmlFile, "EverythingConstructable.settings#materialSupplyBonus", ECSettings.current.materialSupplyBonus)
 
@@ -181,7 +187,7 @@ function EverythingConstructable:consoleFinishPhase(projectId)
         return "Project completed: " .. project:getStoreItemName()
     else
         project.currentPhaseIndex = project.currentPhaseIndex + 1
-        if project.currentPhaseIndex >= 2 and project.innerFencePanelNodes == nil then
+        if project:hasInnerFence() and project.innerFencePanelNodes == nil then
             ECFenceBuilder.buildInnerFence(project)
         end
         ECSiteDecorator.decorate(project)
@@ -200,8 +206,10 @@ function EverythingConstructable:consoleListProjects()
     for _, project in pairs(manager.projects) do
         local status = project.completed and "COMPLETED" or
             (project.paused and "PAUSED" or "ACTIVE")
-        print(string.format("  [%d] %s - Phase %d/%d - Mode: %s - Status: %s - Paid: %d/%d",
+        local kind = project.isDemolition and "DEMOLITION" or "CONSTRUCTION"
+        print(string.format("  [%d] %s %s - Phase %d/%d - Mode: %s - Status: %s - Paid: %d/%d",
             project.id,
+            kind,
             project:getStoreItemName(),
             project.currentPhaseIndex,
             project:getNumPhases(),

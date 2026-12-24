@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
 <modDesc descVersion="116">
     <author>Ozz</author>
-    <version>1.0.0.5</version>
+    <version>1.0.0.6</version>
     <iconFilename>icon_EverythingConstructable.dds</iconFilename>
     <title>
         <en>Everything Constructable</en>
@@ -22,6 +22,9 @@ Fully supports multiplayer. Excludes base game simple pastures and those in FS25
 Github: https://github.com/Ozz-Modding/FS25_EverythingConstructable
 
 Changelog:
+
+1.0.0.6:
+- Adds an option for destruction projects. Off by default. If enabled, sold buildings will take 1-2 months to demolish and will cost you money. You will in turn get materials back to use for future construction.
 
 1.0.0.5:
 - Fixes how the 10% deposit is measured at placement time, as a FS update had meant you couldn't place if you couldn't afford the whole building.
@@ -115,6 +118,7 @@ Journal des modifications:
         <sourceFile filename="src/ECProjectManager.lua"/>
         <sourceFile filename="src/ECFenceBuilder.lua"/>
         <sourceFile filename="src/ECBuildingPlacer.lua"/>
+        <sourceFile filename="src/ECDemolition.lua"/>
         <sourceFile filename="src/ECTerrainPainter.lua"/>
         <sourceFile filename="src/ECSiteSound.lua"/>
         <sourceFile filename="src/ECConstructionActivatable.lua"/>
@@ -132,6 +136,8 @@ Journal des modifications:
         <sourceFile filename="src/events/ECHusbandryConvertEvent.lua"/>
         <sourceFile filename="src/extensions/BuyPlaceableDataExtension.lua"/>
         <sourceFile filename="src/extensions/BuyPlaceableEventExtension.lua"/>
+        <sourceFile filename="src/extensions/SellPlaceableEventExtension.lua"/>
+        <sourceFile filename="src/extensions/DemolitionPromptExtension.lua"/>
         <sourceFile filename="src/extensions/HusbandryFenceExtension.lua"/>
         <sourceFile filename="src/extensions/ConstructionBrushExtension.lua"/>
         <sourceFile filename="src/gui/ECConstructionDialog.lua"/>

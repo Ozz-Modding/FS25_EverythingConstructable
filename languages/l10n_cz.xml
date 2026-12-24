@@ -81,5 +81,21 @@
         <text name="ec_fillType_GRAVEL" text="Štěrk"/>
         <text name="ec_fillType_CRUSHEDSTONE" text="Drcené kameny"/>
         <text name="ec_fillType_STONE" text="Kameny"/>
+        <text name="ec_demolitionSite" text="Demoliční staveniště"/>
+        <text name="ec_action_viewDemolition" text="Zobrazit demolici"/>
+        <text name="ec_demolitionStarted" text="Demolice zahájena: %s"/>
+        <text name="ec_demolitionCompleted" text="Demolice dokončena: %s. Získaný materiál je na místě."/>
+        <text name="ec_demolitionConfirmTitle" text="Zbourat %s?"/>
+        <text name="ec_demolitionConfirm" text="Budova nebude prodána. Demolice stojí předem %s a trvá %s. Po dokončení zůstane na místě získaný materiál v hodnotě asi %s na paletách."/>
+        <text name="ec_demolitionNotEnoughMoney" text="K demolici této budovy potřebujete %s."/>
+        <text name="ec_demolition_oneMonth" text="1 měsíc"/>
+        <text name="ec_demolitionCost" text="Náklady na demolici"/>
+        <text name="ec_demolitionNoFurtherCosts" text="Žádné další náklady. Materiál bude dodán po posledním měsíci."/>
+        <text name="ec_salvageValue" text="Hodnota materiálu"/>
+        <text name="ec_salvageMaterials" text="Získaný materiál"/>
+        <text name="ec_salvageHint" text="Po dokončení demolice zůstane na místě na paletách."/>
+        <text name="ec_noSalvage" text="Žádný využitelný materiál."/>
+        <text name="setting_ec_demolitionEnabled" text="Demoliční projekty"/>
+        <text name="setting_ec_demolitionEnabled_tooltip" text="Je-li zapnuto, prodej budovy již nepřináší peníze. Místo toho vznikne demoliční staveniště, které stojí peníze předem, trvá 1-2 měsíce a zanechá získaný materiál na paletách. Vrácení nedávného umístění stále vrátí plnou cenu."/>
     </texts>
 </l10n>

@@ -23,29 +23,29 @@
                 <Text profile="ecFieldLabel" text="Mode:"                       position="380px 0px"  size="140px 20px"/>
                 <Text profile="ecFieldValue" text="" id="modeText"              position="520px 0px"  size="150px 20px"/>
 
-                <Text profile="ecFieldLabel" text="$l10n_ec_materialSaved"      position="0px -26px"  size="140px 20px"/>
+                <Text profile="ecFieldLabel" text="$l10n_ec_materialSaved" id="materialSavedLabel" position="0px -26px"  size="140px 20px"/>
                 <Text profile="ecFieldValue" text="" id="materialSavedText"     position="140px -26px" size="200px 20px"/>
 
                 <Text profile="ecFieldLabel" text="$l10n_ec_totalPaid"          position="380px -26px" size="140px 20px"/>
                 <Text profile="ecFieldValue" text="" id="totalPaidText"         position="520px -26px" size="150px 20px"/>
 
-                <Text profile="ecFieldLabel" text="$l10n_ec_totalRemaining"     position="0px -52px"  size="140px 20px"/>
+                <Text profile="ecFieldLabel" text="$l10n_ec_totalRemaining" id="totalRemainingLabel" position="0px -52px"  size="140px 20px"/>
                 <Text profile="ecFieldValue" text="" id="totalRemainingText"    position="140px -52px" size="200px 20px"/>
 
-                <Text profile="ecFieldLabel" text="$l10n_ec_labourCost"         position="380px -52px" size="140px 20px"/>
+                <Text profile="ecFieldLabel" text="$l10n_ec_labourCost" id="labourCostLabel" position="380px -52px" size="140px 20px"/>
                 <Text profile="ecFieldValue" text="" id="labourCostText"        position="520px -52px" size="150px 20px"/>
             </GuiElement>
 
             <!-- Phase costs -->
             <GuiElement profile="ecSection" position="40px -225px" size="670px 50px">
-                <Text profile="ecColumnHeader" text="$l10n_ec_phaseCosts" position="0px 0px" size="670px 22px"/>
+                <Text profile="ecColumnHeader" text="$l10n_ec_phaseCosts" id="phaseCostsHeader" position="0px 0px" size="670px 22px"/>
                 <Text profile="ecFieldLabel" text="" id="phaseCostsText" position="0px -26px" size="670px 20px"/>
             </GuiElement>
 
             <!-- Materials section -->
             <GuiElement profile="ecSection" position="40px -290px" size="670px 200px">
-                <Text profile="ecColumnHeader" text="$l10n_ec_materialsSupplyable" position="0px 0px" size="670px 22px"/>
-                <Text profile="ecHintLabel" text="$l10n_ec_materialsSupplyHint" position="0px -28px" size="670px 18px"/>
+                <Text profile="ecColumnHeader" text="$l10n_ec_materialsSupplyable" id="materialsHeader" position="0px 0px" size="670px 22px"/>
+                <Text profile="ecHintLabel" text="$l10n_ec_materialsSupplyHint" id="materialsHint" position="0px -28px" size="670px 18px"/>
 
                 <Text profile="ecMatLabel" text="" id="matName1"   position="0px -54px"  size="300px 20px"/>
                 <Text profile="ecMatValue" text="" id="matAmount1" position="320px -54px" size="340px 20px"/>
@@ -65,9 +65,9 @@
         <!-- Buttons -->
         <BoxLayout profile="fs25_dialogButtonBox" size="710px 60px">
             <Button profile="buttonActivate" text="$l10n_ec_switchMode" onClick="onClickSwitchMode" id="switchModeButton"/>
-            <Bitmap profile="fs25_dialogButtonBoxSeparator"/>
+            <Bitmap profile="fs25_dialogButtonBoxSeparator" id="switchModeSeparator"/>
             <Button profile="buttonExtra1" text="$l10n_ec_cancel" onClick="onClickCancel" id="cancelButton"/>
-            <Bitmap profile="fs25_dialogButtonBoxSeparator"/>
+            <Bitmap profile="fs25_dialogButtonBoxSeparator" id="cancelSeparator"/>
             <Button profile="buttonBack" text="$l10n_ec_close" onClick="onClickClose"/>
         </BoxLayout>
     </GuiElement>

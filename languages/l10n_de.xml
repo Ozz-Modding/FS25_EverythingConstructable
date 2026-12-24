@@ -63,5 +63,21 @@
         <text name="setting_ec_resourceWeight_ROOFPLATES_tooltip" text="Wie viel des Materialbudgets durch Dachplatten gedeckt wird. Höhere Werte bedeuten, dass mehr der Gesamtkosten durch Dachplatten gedeckt wird. Auf 0 setzen zum Ausschließen. Wenn alle 0 sind, wird das Budget gleichmäßig aufgeteilt."/>
         <text name="setting_ec_easterEggSounds" text="Easter-Egg-Sounds an Baustellen"/>
         <text name="setting_ec_easterEggSounds_tooltip" text="Spielt gelegentlich Sprachclips ab, wenn du dich einer Baustelle näherst. Die Hintergrundgeräusche der Baustelle sind davon nicht betroffen. Diese Einstellung gilt nur für dich."/>
+        <text name="ec_demolitionSite" text="Abrissbaustelle"/>
+        <text name="ec_action_viewDemolition" text="Abriss ansehen"/>
+        <text name="ec_demolitionStarted" text="Abriss begonnen: %s"/>
+        <text name="ec_demolitionCompleted" text="Abriss abgeschlossen: %s. Die geborgenen Materialien liegen auf dem Gelände."/>
+        <text name="ec_demolitionConfirmTitle" text="%s abreißen?"/>
+        <text name="ec_demolitionConfirm" text="Das Gebäude wird nicht verkauft. Der Abriss kostet vorab %s und dauert %s. Geborgene Materialien im Wert von etwa %s werden nach Abschluss als Paletten auf dem Gelände abgelegt."/>
+        <text name="ec_demolitionNotEnoughMoney" text="Sie benötigen %s, um dieses Gebäude abzureißen."/>
+        <text name="ec_demolition_oneMonth" text="1 Monat"/>
+        <text name="ec_demolitionCost" text="Abrisskosten"/>
+        <text name="ec_demolitionNoFurtherCosts" text="Keine weiteren Kosten. Die Materialien werden nach dem letzten Monat geliefert."/>
+        <text name="ec_salvageValue" text="Bergungswert"/>
+        <text name="ec_salvageMaterials" text="Geborgene Materialien"/>
+        <text name="ec_salvageHint" text="Diese werden nach Abschluss des Abrisses als Paletten auf dem Gelände abgelegt."/>
+        <text name="ec_noSalvage" text="Keine verwertbaren Materialien."/>
+        <text name="setting_ec_demolitionEnabled" text="Abrissprojekte"/>
+        <text name="setting_ec_demolitionEnabled_tooltip" text="Wenn aktiviert, bringt der Verkauf eines Gebäudes kein Geld mehr. Stattdessen entsteht eine Abrissbaustelle, die vorab Geld kostet, 1-2 Monate dauert und geborgene Materialien als Paletten hinterlässt. Das Rückgängigmachen einer kürzlichen Platzierung erstattet weiterhin den vollen Preis."/>
     </texts>
 </l10n>

@@ -54,6 +54,66 @@ function ECProject.new(id, farmId, storeItemXml, position, rotation, configurati
     return self
 end
 
+-- A demolition site: the building is already gone, the site runs at stage-two layout for its
+-- whole duration, costs nothing per phase and leaves salvage pallets behind on completion.
+function ECProject.newDemolition(id, farmId, storeItemXml, position, rotation, buildingValue, demolitionCost, footprint, salvage)
+    local self = setmetatable({}, ECProject_mt)
+
+    self.id = id
+    self.farmId = farmId
+    self.storeItemXml = storeItemXml
+    self.position = position or {0, 0, 0}
+    self.rotation = rotation or {0, 0, 0}
+    self.configurations = {}
+    self.configurationData = {}
+    self.totalPrice = buildingValue or 0
+    self.displacementCosts = 0
+    self.footprint = footprint or {}
+    self.mode = ECProject.MODE_AUTOMATIC
+    self.completed = false
+
+    self.isDemolition = true
+    self.demolitionCost = demolitionCost or 0
+    self.salvage = salvage or {}
+
+    self.depositAmount = 0
+    self.totalPaid = self.demolitionCost
+    self.labourPerPhase = 0
+    self.materialBudget = 0
+    self.materialSuppliedValue = 0
+    self.materials = {}
+
+    self.phases = {}
+    for _ = 1, ECConfig.getDemolitionMonths(self.totalPrice) do
+        table.insert(self.phases, { completed = false })
+    end
+
+    self.currentPhaseIndex = 1
+    self.activatable = nil
+
+    self.startPeriod = nil
+    self.startYear = nil
+    if g_currentMission ~= nil and g_currentMission.environment ~= nil then
+        self.startPeriod = g_currentMission.environment.currentPeriod
+        self.startYear = g_currentMission.environment.currentYear or 1
+    end
+
+    return self
+end
+
+-- Construction sites get their inner fence from phase 2; demolition sites have it throughout
+function ECProject:hasInnerFence()
+    return self.isDemolition == true or self.currentPhaseIndex >= 2
+end
+
+function ECProject:getSalvageValue()
+    local total = 0
+    for _, item in ipairs(self.salvage or {}) do
+        total = total + item.amount * ECConfig.getMaterialUnitValue(item.fillTypeIndex)
+    end
+    return total
+end
+
 function ECProject:getCurrentPhase()
     return self.phases[self.currentPhaseIndex]
 end
@@ -79,6 +139,10 @@ function ECProject:getRemainingMaterialBudget()
 end
 
 function ECProject:trimMaterials()
+    if self.isDemolition then
+        return
+    end
+
     local remainingBudget = self:getRemainingMaterialBudget()
     if remainingBudget <= 0 then
         for _, mat in ipairs(self.materials) do
@@ -101,6 +165,9 @@ function ECProject:trimMaterials()
 end
 
 function ECProject:getCostForPhase(phaseIndex)
+    if self.isDemolition then
+        return 0
+    end
     if self.phases[phaseIndex] == nil then
         return 0
     end
@@ -186,6 +253,16 @@ function ECProject:saveToXML(xmlFile, key)
         setXMLString(xmlFile, matKey .. "#fillType", mat.fillTypeName)
         setXMLFloat(xmlFile, matKey .. "#amount", mat.amount)
         setXMLFloat(xmlFile, matKey .. "#delivered", mat.delivered)
+    end
+
+    if self.isDemolition then
+        setXMLBool(xmlFile, key .. ".demolition#active", true)
+        setXMLFloat(xmlFile, key .. ".demolition#cost", self.demolitionCost or 0)
+        for si, item in ipairs(self.salvage or {}) do
+            local salvageKey = string.format("%s.demolition.salvage(%d)", key, si - 1)
+            setXMLString(xmlFile, salvageKey .. "#fillType", item.fillTypeName)
+            setXMLFloat(xmlFile, salvageKey .. "#amount", item.amount)
+        end
     end
 
     if self.husbandryFenceData ~= nil then
@@ -306,6 +383,29 @@ function ECProject.loadFromXML(xmlFile, key)
         mi = mi + 1
     end
 
+    if getXMLBool(xmlFile, key .. ".demolition#active") then
+        project.isDemolition = true
+        project.demolitionCost = getXMLFloat(xmlFile, key .. ".demolition#cost") or 0
+        project.salvage = {}
+        local si = 0
+        while true do
+            local salvageKey = string.format("%s.demolition.salvage(%d)", key, si)
+            if not hasXMLProperty(xmlFile, salvageKey) then
+                break
+            end
+            local fillTypeName = getXMLString(xmlFile, salvageKey .. "#fillType")
+            local fillTypeIndex = g_fillTypeManager:getFillTypeIndexByName(fillTypeName)
+            if fillTypeIndex ~= nil then
+                table.insert(project.salvage, {
+                    fillTypeIndex = fillTypeIndex,
+                    fillTypeName = fillTypeName,
+                    amount = getXMLFloat(xmlFile, salvageKey .. "#amount") or 0,
+                })
+            end
+            si = si + 1
+        end
+    end
+
     if hasXMLProperty(xmlFile, key .. ".husbandryFence") then
         project.husbandryMeadow = getXMLBool(xmlFile, key .. ".husbandryFence#hasMeadow") or false
         project.husbandryFenceData = {}
@@ -418,6 +518,17 @@ function ECProject:writeStream(streamId)
             streamWriteFloat32(streamId, self.innerFenceCorners[i][2])
         end
     end
+
+    streamWriteBool(streamId, self.isDemolition == true)
+    if self.isDemolition then
+        streamWriteFloat32(streamId, self.demolitionCost or 0)
+        local salvage = self.salvage or {}
+        streamWriteInt32(streamId, #salvage)
+        for _, item in ipairs(salvage) do
+            streamWriteString(streamId, item.fillTypeName)
+            streamWriteFloat32(streamId, item.amount)
+        end
+    end
 end
 
 function ECProject.readStream(streamId)
@@ -518,6 +629,25 @@ function ECProject.readStream(streamId)
         project.innerFenceCorners = {}
         for i = 1, 4 do
             project.innerFenceCorners[i] = {streamReadFloat32(streamId), streamReadFloat32(streamId)}
+        end
+    end
+
+    if streamReadBool(streamId) then
+        project.isDemolition = true
+        project.demolitionCost = streamReadFloat32(streamId)
+        project.salvage = {}
+        local numSalvage = streamReadInt32(streamId)
+        for _ = 1, numSalvage do
+            local fillTypeName = streamReadString(streamId)
+            local amount = streamReadFloat32(streamId)
+            local fillTypeIndex = g_fillTypeManager:getFillTypeIndexByName(fillTypeName)
+            if fillTypeIndex ~= nil then
+                table.insert(project.salvage, {
+                    fillTypeIndex = fillTypeIndex,
+                    fillTypeName = fillTypeName,
+                    amount = amount,
+                })
+            end
         end
     end
 

@@ -39,6 +39,6 @@ function ECCancelProjectEvent:run(connection)
         manager:onProjectCancelledOnClient(self.projectId, self.refundAmount)
 
         local formattedRefund = g_i18n:formatMoney(self.refundAmount, 0, true, true)
-        g_currentMission:addGameNotification("", g_i18n:getText("ec_cancelled"):format(formattedRefund))
+        g_currentMission:addGameNotification("", g_i18n:getText("ec_cancelled"):format(formattedRefund), "")
     end
 end

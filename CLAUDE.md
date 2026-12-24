@@ -12,6 +12,9 @@ FS25 mod that turns instant building placement into multi-phase construction pro
 - `ECFenceBuilder.lua` — Outer/inner/pasture fence construction using cloned i3d panel nodes (no placeable system)
 - `ECBuildingPlacer.lua` — Final building placement on completion
 - `ECPalletCollector.lua` — Resource delivery trigger
+- `ECDemolition.lua` — Optional demolition sites (setting `demolitionEnabled`, off by default): plan/cost, start, salvage pallet spawning on completion
+- `extensions/SellPlaceableEventExtension.lua` — Server-side intercept of `SellPlaceableEvent.run` that turns a sale into a demolition project
+- `extensions/DemolitionPromptExtension.lua` — Rewrites the sell confirmation via `YesNoDialog.show` (GUI `onClick` callbacks are bound before mods load, so `PlaceableInfoDialog`/`InGameMenuMapFrame` methods can't be hooked directly)
 - `ECConfig.lua` — All configuration constants, decoration/vehicle definitions
 - `events/` — Network events for MP sync
 
@@ -23,6 +26,12 @@ FS25 mod that turns instant building placement into multi-phase construction pro
 - Site decorations and vehicles share a grid system (1m cells). Vehicles mark cells first, decorations respect them.
 - `StoreItemUtil.getSizeValues(xmlFilename, "vehicle", rotation, config)` for pre-spawn dimensions.
 - Fences are placed by cloning named nodes from `assets/fence/Fence01.i3d` via `getChild(root, name)`. All panel TGs have `visibility="false"` by default — must call `setVisibility(c, true)` after cloning. Call `addToPhysics(c)` to enable collision, `removeFromPhysics(c)` before `delete(c)`. panel04 outer TG contains two sub-panels — clone `getChildAt(panel04Group, 0)` to get a single panel. Panels are start-edge aligned (mesh extends from Z=0 to Z=panelLength along the forward direction).
+
+## Demolition
+
+- Demolition projects are `ECProject`s with `isDemolition = true`, created by `ECProject.newDemolition`. The building is deleted at start; the site uses the stage-two layout (outer + inner fence) throughout — use `project:hasInnerFence()` rather than checking `currentPhaseIndex >= 2`.
+- No per-phase cost, no pause/cancel, no pallet collector. Salvage lives in `project.salvage` (not `materials`, which `trimMaterials` would zero).
+- Free removals (`forFree`) and undo within the base-game undo window (`forFullPrice`) bypass demolition.
 
 ## Multiplayer
 

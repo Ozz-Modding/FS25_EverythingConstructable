@@ -103,6 +103,18 @@ ECConfig.SITE_SOUND_INNER_RADIUS_PADDING = 4
 ECConfig.SITE_SOUND_OUTER_RADIUS_PADDING = 20
 ECConfig.SITE_SOUND_VOLUME = 0.2
 
+-- Demolition (optional, off by default): selling a building creates a demolition site instead
+ECConfig.DEMOLITION_BASE_COST = 2000
+ECConfig.DEMOLITION_COST_PER_SQM = 5
+ECConfig.DEMOLITION_MAX_COST = 50000
+ECConfig.DEMOLITION_LONG_PRICE_THRESHOLD = 100000
+ECConfig.DEMOLITION_SHORT_MONTHS = 1
+ECConfig.DEMOLITION_LONG_MONTHS = 2
+ECConfig.DEMOLITION_SALVAGE_FRACTION = 0.25
+ECConfig.DEMOLITION_MAX_PALLETS = 40
+ECConfig.DEMOLITION_PALLET_GAP = 0.5
+ECConfig.DEMOLITION_PALLET_TERRAIN_OFFSET = 0.2
+
 ECConfig.SITE_VEHICLES = {
     { xmlFilename = "data/vehicles/jungheinrich/efgS50S/efgS50S.xml" },
     { xmlFilename = "data/vehicles/jcb/series547/series547.xml" }
@@ -147,7 +159,8 @@ function ECConfig.getMaterialUnitValue(fillTypeIndex)
     return (fillType.pricePerLiter or 0) * EconomyManager.getPriceMultiplier()
 end
 
-function ECConfig.generateMaterialList(materialBudget)
+-- Resources with a usable price and a non-zero budget weight (all weighted equally if every weight is 0)
+function ECConfig.getWeightedResources()
     local validResources = {}
     local totalWeight = 0
 
@@ -177,6 +190,12 @@ function ECConfig.generateMaterialList(materialBudget)
             end
         end
     end
+
+    return validResources, totalWeight
+end
+
+function ECConfig.generateMaterialList(materialBudget)
+    local validResources, totalWeight = ECConfig.getWeightedResources()
 
     if totalWeight == 0 or #validResources == 0 then
         return {}
@@ -218,6 +237,109 @@ function ECConfig.generateMaterialList(materialBudget)
     return materials
 end
 
+-- Salvage returned on a demolition site: the value is split across resources using the same
+-- budget weights as construction materials. Only fill types that come on a pallet are used.
+function ECConfig.generateSalvageList(salvageValue)
+    local validResources, totalWeight = ECConfig.getWeightedResources()
+    local salvage = {}
+    if totalWeight == 0 or salvageValue <= 0 then
+        return salvage
+    end
+
+    for _, res in ipairs(validResources) do
+        local fillType = g_fillTypeManager:getFillTypeByIndex(res.fillTypeIndex)
+        if fillType ~= nil and fillType.palletFilename ~= nil and res.pricePerLiter > 0 then
+            local share = (res.weight / totalWeight) * salvageValue
+            local amount = math.floor(share / res.pricePerLiter)
+            if amount >= 1 then
+                table.insert(salvage, {
+                    fillTypeIndex = res.fillTypeIndex,
+                    fillTypeName = res.fillTypeName,
+                    amount = amount,
+                })
+            end
+        end
+    end
+
+    return salvage
+end
+
+function ECConfig.isExemptXmlFilename(xmlFilename)
+    if xmlFilename == nil then
+        return false
+    end
+    for _, exemption in ipairs(ECConfig.PLACEABLE_EXEMPTIONS) do
+        local resolved
+        if type(exemption) == "string" then
+            resolved = exemption
+        elseif exemption.resolved ~= nil then
+            resolved = exemption.resolved
+        else
+            local mod = g_modManager:getModByName(exemption.modName)
+            resolved = mod ~= nil and (mod.modDir .. exemption.path) or ""
+            exemption.resolved = resolved
+        end
+        if xmlFilename == resolved then
+            return true
+        end
+    end
+    return false
+end
+
+function ECConfig.shouldApplyDemolition(placeable)
+    if placeable == nil or placeable.isDeleted or placeable.storeItem == nil then
+        return false
+    end
+
+    if placeable.spec_fence ~= nil then
+        return false
+    end
+
+    -- Rice fields etc. are removed node by node, not sold as a whole
+    if placeable:getDestructionMethod() ~= Placeable.DESTRUCTION.SELL then
+        return false
+    end
+
+    -- Preplaced map buildings that revert to the map instead of being removed
+    if placeable:getSellAction() == Placeable.SELL_AND_SPECTATOR_FARM then
+        return false
+    end
+
+    if ECConfig.getPlaceableValue(placeable) <= ECConfig.MIN_PRICE_FOR_CONSTRUCTION then
+        return false
+    end
+
+    return not ECConfig.isExemptXmlFilename(placeable.storeItem.xmlFilename)
+end
+
+function ECConfig.getPlaceableValue(placeable)
+    local price = placeable:getPrice()
+    if price == nil or price <= 0 then
+        price = placeable.storeItem ~= nil and placeable.storeItem.price or 0
+    end
+    return price
+end
+
+function ECConfig.getDemolitionMonths(buildingValue)
+    if buildingValue < ECConfig.DEMOLITION_LONG_PRICE_THRESHOLD then
+        return ECConfig.DEMOLITION_SHORT_MONTHS
+    end
+    return ECConfig.DEMOLITION_LONG_MONTHS
+end
+
+-- Footprint sizes include the fence padding on each side; cost is based on the building itself
+function ECConfig.getDemolitionCost(footprint)
+    local pad = ECConfig.FENCE_PADDING * 2
+    local sizeX = math.max(1, (footprint.sizeX or 10) - pad)
+    local sizeZ = math.max(1, (footprint.sizeZ or 10) - pad)
+    local cost = ECConfig.DEMOLITION_BASE_COST + sizeX * sizeZ * ECConfig.DEMOLITION_COST_PER_SQM
+    return math.floor(math.min(cost, ECConfig.DEMOLITION_MAX_COST))
+end
+
+function ECConfig.getDemolitionSalvageValue(buildingValue)
+    return math.floor(buildingValue * ECConfig.DEMOLITION_SALVAGE_FRACTION)
+end
+
 function ECConfig.shouldApplyConstruction(storeItem, placeable)
     if storeItem == nil then
         return false
@@ -238,23 +360,8 @@ function ECConfig.shouldApplyConstruction(storeItem, placeable)
         return false
     end
 
-    local xmlFilename = storeItem.xmlFilename
-    if xmlFilename ~= nil then
-        for _, exemption in ipairs(ECConfig.PLACEABLE_EXEMPTIONS) do
-            local resolved
-            if type(exemption) == "string" then
-                resolved = exemption
-            elseif exemption.resolved ~= nil then
-                resolved = exemption.resolved
-            else
-                local mod = g_modManager:getModByName(exemption.modName)
-                resolved = mod ~= nil and (mod.modDir .. exemption.path) or ""
-                exemption.resolved = resolved
-            end
-            if xmlFilename == resolved then
-                return false
-            end
-        end
+    if ECConfig.isExemptXmlFilename(storeItem.xmlFilename) then
+        return false
     end
 
     return true

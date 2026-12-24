@@ -48,5 +48,8 @@ function ECCreateProjectEvent:run(connection)
         g_server:broadcastEvent(ECCreateProjectEvent.new(self.project))
     else
         manager:onProjectCreatedOnClient(self.project)
+        if self.project.isDemolition then
+            ECDemolition.notifyStarted(self.project)
+        end
     end
 end

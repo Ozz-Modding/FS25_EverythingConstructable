@@ -63,5 +63,21 @@
         <text name="setting_ec_resourceWeight_ROOFPLATES_tooltip" text="Quanto do orçamento de material é coberto por Chapas de Telhado. Valores mais altos significam que uma parcela maior do custo total é coberta por Chapas de Telhado. Defina como 0 para excluir. Se todos forem 0, o orçamento será dividido igualmente."/>
         <text name="setting_ec_easterEggSounds" text="Sons Easter Egg do Canteiro"/>
         <text name="setting_ec_easterEggSounds_tooltip" text="Reproduz ocasionalmente falas quando você caminha perto de um canteiro de obras. O ruído de fundo da construção não é afetado. Esta é uma configuração pessoal e se aplica apenas a você."/>
+        <text name="ec_demolitionSite" text="Canteiro de demolição"/>
+        <text name="ec_action_viewDemolition" text="Ver demolição"/>
+        <text name="ec_demolitionStarted" text="Demolição iniciada: %s"/>
+        <text name="ec_demolitionCompleted" text="Demolição concluída: %s. Os materiais recuperados estão no local."/>
+        <text name="ec_demolitionConfirmTitle" text="Demolir %s?"/>
+        <text name="ec_demolitionConfirm" text="Este edifício não será vendido. A demolição custa %s adiantado e leva %s. Materiais recuperados no valor de cerca de %s serão deixados no local em paletes ao final."/>
+        <text name="ec_demolitionNotEnoughMoney" text="Você precisa de %s para demolir este edifício."/>
+        <text name="ec_demolition_oneMonth" text="1 mês"/>
+        <text name="ec_demolitionCost" text="Custo de demolição"/>
+        <text name="ec_demolitionNoFurtherCosts" text="Sem custos adicionais. Os materiais são entregues ao fim do último mês."/>
+        <text name="ec_salvageValue" text="Valor recuperado"/>
+        <text name="ec_salvageMaterials" text="Materiais recuperados"/>
+        <text name="ec_salvageHint" text="Serão deixados no local em paletes quando a demolição terminar."/>
+        <text name="ec_noSalvage" text="Nenhum material recuperável."/>
+        <text name="setting_ec_demolitionEnabled" text="Projetos de demolição"/>
+        <text name="setting_ec_demolitionEnabled_tooltip" text="Quando ativado, vender um edifício não rende mais dinheiro. Em vez disso, ele se torna um canteiro de demolição que custa dinheiro adiantado, leva 1-2 meses e deixa os materiais recuperados no local em paletes. Desfazer uma colocação recente ainda reembolsa o valor total."/>
     </texts>
 </l10n>

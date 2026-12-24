@@ -105,7 +105,7 @@ function ECSiteDecorator.getPlacementArea(project)
     end
 
     local innerHalfX, innerHalfZ
-    if project.currentPhaseIndex >= 2 and project.innerFenceCorners ~= nil then
+    if project:hasInnerFence() and project.innerFenceCorners ~= nil then
         local c1 = project.innerFenceCorners[1]
         local c3 = project.innerFenceCorners[3]
         local dx = (c3[1] - c1[1]) * sideX + (c3[2] - c1[2]) * sideZ

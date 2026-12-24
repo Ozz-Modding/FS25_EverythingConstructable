@@ -19,6 +19,7 @@ local WEIGHT_KEYS = {
 function ECSettingsEvent.new()
     local self = ECSettingsEvent.emptyNew()
     self.constructionEnabled = ECSettings.current.constructionEnabled
+    self.demolitionEnabled = ECSettings.current.demolitionEnabled
     self.labourFraction = ECSettings.current.labourFraction
     self.materialSupplyBonus = ECSettings.current.materialSupplyBonus
     self.resourceWeights = {}
@@ -30,6 +31,7 @@ end
 
 function ECSettingsEvent:readStream(streamId, connection)
     self.constructionEnabled = streamReadBool(streamId)
+    self.demolitionEnabled = streamReadBool(streamId)
     self.labourFraction = streamReadFloat32(streamId)
     self.materialSupplyBonus = streamReadFloat32(streamId)
     self.resourceWeights = {}
@@ -38,6 +40,7 @@ function ECSettingsEvent:readStream(streamId, connection)
     end
 
     ECSettings.current.constructionEnabled = self.constructionEnabled
+    ECSettings.current.demolitionEnabled = self.demolitionEnabled
     ECSettings.current.labourFraction = self.labourFraction
     ECSettings.current.materialSupplyBonus = self.materialSupplyBonus
     for _, key in ipairs(WEIGHT_KEYS) do
@@ -53,6 +56,7 @@ end
 
 function ECSettingsEvent:writeStream(streamId, connection)
     streamWriteBool(streamId, self.constructionEnabled)
+    streamWriteBool(streamId, self.demolitionEnabled == true)
     streamWriteFloat32(streamId, self.labourFraction)
     streamWriteFloat32(streamId, self.materialSupplyBonus)
     for _, key in ipairs(WEIGHT_KEYS) do

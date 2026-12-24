@@ -63,5 +63,21 @@
         <text name="setting_ec_resourceWeight_ROOFPLATES_tooltip" text="Quelle part du budget matériaux est couverte par plaques de toit. Une valeur plus élevée signifie qu'une plus grande partie du coût total est couverte par plaques de toit. Mettre à 0 pour exclure. Si tout est à 0, le budget est réparti équitablement."/>
         <text name="setting_ec_easterEggSounds" text="Sons easter egg du chantier"/>
         <text name="setting_ec_easterEggSounds_tooltip" text="Joue occasionnellement des répliques lorsque vous approchez d'un chantier. Les bruits de fond du chantier ne sont pas affectés. Ce réglage est personnel et ne s'applique qu'à vous."/>
+        <text name="ec_demolitionSite" text="Chantier de démolition"/>
+        <text name="ec_action_viewDemolition" text="Voir la démolition"/>
+        <text name="ec_demolitionStarted" text="Démolition commencée : %s"/>
+        <text name="ec_demolitionCompleted" text="Démolition terminée : %s. Les matériaux récupérés sont sur le site."/>
+        <text name="ec_demolitionConfirmTitle" text="Démolir %s ?"/>
+        <text name="ec_demolitionConfirm" text="Ce bâtiment ne sera pas vendu. La démolition coûte %s d'avance et dure %s. Des matériaux récupérés d'une valeur d'environ %s seront laissés sur le site sous forme de palettes à la fin."/>
+        <text name="ec_demolitionNotEnoughMoney" text="Il vous faut %s pour démolir ce bâtiment."/>
+        <text name="ec_demolition_oneMonth" text="1 mois"/>
+        <text name="ec_demolitionCost" text="Coût de démolition"/>
+        <text name="ec_demolitionNoFurtherCosts" text="Aucun coût supplémentaire. Les matériaux sont livrés à la fin du dernier mois."/>
+        <text name="ec_salvageValue" text="Valeur de récupération"/>
+        <text name="ec_salvageMaterials" text="Matériaux récupérés"/>
+        <text name="ec_salvageHint" text="Ils seront laissés sur le site sous forme de palettes à la fin de la démolition."/>
+        <text name="ec_noSalvage" text="Aucun matériau récupérable."/>
+        <text name="setting_ec_demolitionEnabled" text="Projets de démolition"/>
+        <text name="setting_ec_demolitionEnabled_tooltip" text="Lorsque activé, vendre un bâtiment ne rapporte plus d'argent. Il devient un chantier de démolition qui coûte de l'argent d'avance, dure 1 à 2 mois et laisse des matériaux récupérés sur place sous forme de palettes. Annuler un placement récent rembourse toujours le prix total."/>
     </texts>
 </l10n>

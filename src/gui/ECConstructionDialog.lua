@@ -41,6 +41,9 @@ function ECConstructionDialog:updateDisplay()
     end
 
     local project = self.project
+    local isDemolition = project.isDemolition == true
+
+    self:updateLayoutForType(isDemolition)
 
     if self.buildingNameText ~= nil then
         self.buildingNameText:setText(project:getStoreItemName())
@@ -68,10 +71,15 @@ function ECConstructionDialog:updateDisplay()
     end
 
     if self.materialSavedText ~= nil then
-        self.materialSavedText:setText(g_i18n:formatMoney(project.materialSuppliedValue, 0, true, true))
+        local value = isDemolition and project:getSalvageValue() or project.materialSuppliedValue
+        self.materialSavedText:setText(g_i18n:formatMoney(value, 0, true, true))
     end
 
-    if self.phaseCostsText ~= nil then
+    if isDemolition then
+        if self.phaseCostsText ~= nil then
+            self.phaseCostsText:setText(g_i18n:getText("ec_demolitionNoFurtherCosts"))
+        end
+    elseif self.phaseCostsText ~= nil then
         local parts = {}
         for i = 1, project:getNumPhases() do
             local cost = project:getCostForPhase(i)
@@ -91,7 +99,83 @@ function ECConstructionDialog:updateDisplay()
         self.switchModeButton:setText(g_i18n:getText(buttonKey))
     end
 
-    self:updateMaterialList()
+    if isDemolition then
+        self:updateSalvageList()
+    else
+        self:updateMaterialList()
+    end
+end
+
+local function setElementText(element, text)
+    if element ~= nil then
+        element:setText(text)
+    end
+end
+
+local function setElementVisible(element, visible)
+    if element ~= nil then
+        element:setVisible(visible)
+    end
+end
+
+-- The dialog is shared between construction and demolition sites; relabel and show/hide parts
+function ECConstructionDialog:updateLayoutForType(isDemolition)
+    local function text(key)
+        return g_i18n:getText(key)
+    end
+
+    if isDemolition then
+        setElementText(self.dialogTitleElement, text("ec_demolitionSite"))
+        setElementText(self.materialSavedLabel, text("ec_salvageValue"))
+        setElementText(self.phaseCostsHeader, text("ec_demolitionCost") .. ": " .. g_i18n:formatMoney(self.project.demolitionCost or 0, 0, true, true))
+        setElementText(self.materialsHeader, text("ec_salvageMaterials"))
+        setElementText(self.materialsHint, text("ec_salvageHint"))
+    else
+        setElementText(self.dialogTitleElement, text("ec_constructionSite"))
+        setElementText(self.materialSavedLabel, text("ec_materialSaved"))
+        setElementText(self.phaseCostsHeader, text("ec_phaseCosts"))
+        setElementText(self.materialsHeader, text("ec_materialsSupplyable"))
+        setElementText(self.materialsHint, text("ec_materialsSupplyHint"))
+    end
+
+    setElementVisible(self.labourCostLabel, not isDemolition)
+    setElementVisible(self.labourCostText, not isDemolition)
+    setElementVisible(self.switchModeButton, not isDemolition)
+    setElementVisible(self.switchModeSeparator, not isDemolition)
+    setElementVisible(self.cancelButton, not isDemolition)
+    setElementVisible(self.cancelSeparator, not isDemolition)
+
+    if self.switchModeButton ~= nil and self.switchModeButton.parent ~= nil then
+        self.switchModeButton.parent:invalidateLayout()
+    end
+end
+
+function ECConstructionDialog:setMaterialSlot(slot, name, amount)
+    setElementText(self["matName" .. slot], name)
+    setElementText(self["matAmount" .. slot], amount)
+end
+
+function ECConstructionDialog:updateSalvageList()
+    local slot = 1
+    for _, item in ipairs(self.project.salvage or {}) do
+        if slot > 6 then
+            break
+        end
+        local fillType = g_fillTypeManager:getFillTypeByIndex(item.fillTypeIndex)
+        if fillType ~= nil then
+            self:setMaterialSlot(slot, fillType.title, g_i18n:formatVolume(item.amount))
+            slot = slot + 1
+        end
+    end
+
+    if slot == 1 then
+        self:setMaterialSlot(1, g_i18n:getText("ec_noSalvage"), "")
+        slot = 2
+    end
+
+    for i = slot, 6 do
+        self:setMaterialSlot(i, "", "")
+    end
 end
 
 function ECConstructionDialog:updateMaterialList()
@@ -143,7 +227,7 @@ function ECConstructionDialog:updateMaterialList()
 end
 
 function ECConstructionDialog:onClickSwitchMode()
-    if self.project == nil or self.project.completed then
+    if self.project == nil or self.project.completed or self.project.isDemolition then
         return
     end
 
@@ -166,7 +250,7 @@ function ECConstructionDialog:onClickSwitchMode()
 end
 
 function ECConstructionDialog:onClickCancel()
-    if self.project == nil or self.project.completed then
+    if self.project == nil or self.project.completed or self.project.isDemolition then
         return
     end
 

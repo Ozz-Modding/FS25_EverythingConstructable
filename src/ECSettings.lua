@@ -3,6 +3,7 @@ ECSettings.CONTROLS = {}
 
 ECSettings.menuItems = {
     'constructionEnabled',
+    'demolitionEnabled',
     'labourFraction',
     'materialSupplyBonus',
     'resourceWeight_BOARDS',
@@ -28,6 +29,17 @@ ECSettings.SETTINGS = {}
 
 ECSettings.SETTINGS.constructionEnabled = {
     ['default'] = 2,
+    ['serverOnly'] = true,
+    ['permission'] = 'ecSettings',
+    ['values'] = { false, true },
+    ['strings'] = {
+        g_i18n:getText("ec_setting_disabled"),
+        g_i18n:getText("ec_setting_enabled")
+    }
+}
+
+ECSettings.SETTINGS.demolitionEnabled = {
+    ['default'] = 1,
     ['serverOnly'] = true,
     ['permission'] = 'ecSettings',
     ['values'] = { false, true },
@@ -125,6 +137,7 @@ ECSettings.SETTINGS.resourceWeight_ROOFPLATES = {
 
 ECSettings.current = {
     constructionEnabled = true,
+    demolitionEnabled = false,
     labourFraction = 0.50,
     materialSupplyBonus = 0.02,
     resourceWeight_BOARDS = 5,

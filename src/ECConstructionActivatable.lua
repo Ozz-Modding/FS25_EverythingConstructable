@@ -4,7 +4,8 @@ local ECConstructionActivatable_mt = Class(ECConstructionActivatable)
 function ECConstructionActivatable.new(project)
     local self = setmetatable({}, ECConstructionActivatable_mt)
     self.project = project
-    self.activateText = g_i18n:getText("ec_action_viewConstruction")
+    local textKey = project.isDemolition and "ec_action_viewDemolition" or "ec_action_viewConstruction"
+    self.activateText = g_i18n:getText(textKey)
     return self
 end
 
